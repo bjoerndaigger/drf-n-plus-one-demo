@@ -1,7 +1,7 @@
 from rest_framework import generics
 
 from ..models import Book, Author
-from .serializers import BookSerializer, AuthorSerializer
+from .serializers import BookSerializer, AuthorSerializer, AuthorBookCountSerializer
 
 
 class BooksListAPIView(generics.ListAPIView):
@@ -28,3 +28,8 @@ class AuthorsListAPIView(generics.ListAPIView):
     queryset = Author.objects.prefetch_related('books')
 
     serializer_class = AuthorSerializer
+
+
+class AuthorBookCountListAPIView(generics.ListAPIView):
+    queryset = Author.objects.all()
+    serializer_class = AuthorBookCountSerializer
