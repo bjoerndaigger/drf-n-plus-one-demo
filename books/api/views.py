@@ -1,7 +1,7 @@
 from rest_framework import generics
 
-from ..models import Book
-from .serializers import BookSerializer
+from ..models import Book, Author
+from .serializers import BookSerializer, AuthorSerializer
 
 
 class BooksListAPIView(generics.ListAPIView):
@@ -15,3 +15,8 @@ class BooksListAPIView(generics.ListAPIView):
     queryset = Book.objects.select_related('author')
 
     serializer_class = BookSerializer
+
+
+class AuthorsListAPIView(generics.ListAPIView):
+    queryset = Author.objects.all()
+    serializer_class = AuthorSerializer
