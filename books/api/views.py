@@ -1,3 +1,5 @@
+from django.db.models import Count
+
 from rest_framework import generics
 
 from ..models import Book, Author
@@ -31,5 +33,11 @@ class AuthorsListAPIView(generics.ListAPIView):
 
 
 class AuthorBookCountListAPIView(generics.ListAPIView):
-    queryset = Author.objects.all()
+    # Slow version: the books of every author are counted one by one (1 + N queries).
+    # queryset = Author.objects.all()
+
+    # Fast version: annotate lets the database count the books of each author
+    # in the same query (1 query in total). No books are loaded into memory.
+    queryset = Author.objects.annotate(book_count=Count('books'))
+
     serializer_class = AuthorBookCountSerializer

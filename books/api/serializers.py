@@ -19,12 +19,10 @@ class AuthorSerializer(serializers.ModelSerializer):
 
 
 class AuthorBookCountSerializer(serializers.ModelSerializer):
-    book_count = serializers.SerializerMethodField()
+    # Reads the number that the database already counted (see annotate in the view).
+    # No extra query here.
+    book_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Author
         fields = ['id', 'name', 'book_count']
-
-    def get_book_count(self, obj):
-        # Slow: counts the books of each author with a separate query (1 + N queries).
-        return obj.books.count()
