@@ -1,6 +1,6 @@
 # DRF N+1 Demo
 
-A small Django REST Framework project that demonstrates the N+1 query problem and how to fix it with `select_related`.
+A small Django REST Framework project that demonstrates the N+1 query problem and how to fix it with `select_related`, `prefetch_related` and `annotate`.
 
 ## Prerequisites
 
@@ -22,14 +22,10 @@ python manage.py runserver
 
 Add some authors and books through the admin at `http://127.0.0.1:8000/admin/`, then call:
 
-```
-GET http://127.0.0.1:8000/api/books/
-```
+| Endpoint | Fix | Example response item |
+| --- | --- | --- |
+| `GET /api/books/` | `select_related('author')` | `{ "id": 1, "title": "Some Book", "author_name": "Some Author" }` |
+| `GET /api/authors/` | `prefetch_related('books')` | `{ "id": 1, "name": "Some Author", "books": ["Some Book"] }` |
+| `GET /api/authors/book-count/` | `annotate(Count('books'))` | `{ "id": 1, "name": "Some Author", "book_count": 1 }` |
 
-Example response item:
-
-```json
-{ "id": 1, "title": "Some Book", "author_name": "Some Author" }
-```
-
-To see the N+1 behavior, swap in `Book.objects.all()` (kept as a comment in the view) and compare the number of queries.
+To see the N+1 behavior, swap in the `.all()` queryset (kept as a comment in each view) and compare the number of queries.
