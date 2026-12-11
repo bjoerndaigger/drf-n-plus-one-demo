@@ -18,5 +18,13 @@ class BooksListAPIView(generics.ListAPIView):
 
 
 class AuthorsListAPIView(generics.ListAPIView):
-    queryset = Author.objects.all()
+    # Slow version: the books of every author are loaded one by one (1 + N queries).
+    # queryset = Author.objects.all()
+
+    # Fast version: prefetch_related loads all books in one extra query
+    # and hands them to the right authors. That is 2 queries in total,
+    # no matter how many authors there are.
+    # (select_related does not work here, because one author has many books.)
+    queryset = Author.objects.prefetch_related('books')
+
     serializer_class = AuthorSerializer
